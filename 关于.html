@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>try{if(sessionStorage.getItem("yh-transition"))document.documentElement.dataset.yhArrival="1"}catch(e){}</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>欲何 · 关于</title>
+<style>
+  :root{--silver:#e6e3da;--silver-dim:rgba(230,227,218,.55);--silver-faint:rgba(230,227,218,.28)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    position:relative;isolation:isolate;
+    background:radial-gradient(ellipse at 50% 20%, #121218 0%, #0a0a0d 60%, #070709 100%);
+    font-family:"Songti SC","Noto Serif SC","STSong","SimSun",serif;
+    color:var(--silver);min-height:100vh;
+  }
+  #back{
+    position:fixed;top:4vmin;left:4vmin;z-index:20;text-decoration:none;
+    border:1px solid rgba(230,227,218,.25);color:var(--silver-dim);
+    font-size:clamp(10px,1.3vmin,12px);letter-spacing:.35em;text-indent:.35em;
+    padding:7px 16px 7px 19px;border-radius:2px;transition:border-color .4s,color .4s;
+  }
+  #back:hover{border-color:rgba(230,227,218,.6);color:var(--silver)}
+  main{max-width:640px;margin:0 auto;padding:14vmin 6vmin 12vmin}
+  .sec{opacity:0;animation:secIn 1.6s ease forwards}
+  main>*:nth-child(1){animation-delay:.3s}
+  main>*:nth-child(2){animation-delay:1s}
+  main>*:nth-child(3){animation-delay:1.7s}
+  main>*:nth-child(4){animation-delay:2.4s}
+  main>*:nth-child(5){animation-delay:3.1s}
+  @keyframes secIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .brand{text-align:center;margin-bottom:10vmin}
+  .brand h1{font-size:clamp(40px,7vmin,72px);font-weight:400;letter-spacing:.5em;text-indent:.5em;text-shadow:0 0 34px rgba(230,227,218,.13)}
+  .brand p{margin-top:2vmin;font-size:clamp(11px,1.5vmin,14px);letter-spacing:.55em;text-indent:.55em;color:var(--silver-faint)}
+  h2{
+    font-weight:400;font-size:clamp(13px,1.8vmin,17px);letter-spacing:.6em;
+    color:var(--silver-faint);margin:8vmin 0 3vmin;
+    display:flex;align-items:center;gap:2vmin;
+  }
+  h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(230,227,218,.2),transparent)}
+  p.p{
+    font-size:clamp(14px,1.9vmin,17px);letter-spacing:.16em;line-height:2.6;
+    color:var(--silver-dim);margin-bottom:2vmin;text-align:justify;
+  }
+  p.p em{font-style:normal;color:var(--silver)}
+  .seal{
+    margin:10vmin auto 0;text-align:center;
+  }
+  .seal .stamp{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:11vmin;height:11vmin;min-width:74px;min-height:74px;
+    border:1.5px solid rgba(230,227,218,.4);border-radius:4px;
+    font-size:clamp(20px,3vmin,30px);letter-spacing:.2em;text-indent:.2em;
+    writing-mode:vertical-rl;line-height:1.1;
+    box-shadow:inset 0 0 18px rgba(230,227,218,.05), 0 0 24px rgba(0,0,0,.6);
+    transform:rotate(-2deg);
+  }
+  .seal p{margin-top:2.4vmin;font-size:10px;letter-spacing:.5em;text-indent:.5em;color:var(--silver-faint)}
+  .journey-next{margin-top:5vmin}
+  body{background:radial-gradient(circle at 50% 12%,#2a222c 0%,#101016 42%,#07080d 100%);background-attachment:fixed}
+  body::before{content:"";position:fixed;inset:12px;z-index:-1;pointer-events:none;border:12px solid transparent;border-image:linear-gradient(135deg,#3f3024,#a47d4d 28%,#352820 52%,#b18a58 76%,#382a20) 1;box-shadow:inset 0 0 28px rgba(0,0,0,.7),0 0 0 1px #000}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.28;background-image:radial-gradient(rgba(255,255,255,.12) .6px,transparent .8px);background-size:5px 5px;mix-blend-mode:screen}
+  main{position:relative;max-width:760px;padding-top:17vmin;padding-bottom:16vmin}
+  main::before{content:"THE NIGHT GALLERY  ·  ARCHIVE";display:block;margin-bottom:24px;text-align:center;color:#c9a86c;font:10px "Instrument Sans","Microsoft YaHei",sans-serif;letter-spacing:.28em}
+  .brand{padding:clamp(28px,5vmin,56px) 20px;border:1px solid rgba(201,168,108,.22);background:linear-gradient(145deg,rgba(44,34,40,.7),rgba(8,9,14,.18));box-shadow:0 24px 60px rgba(0,0,0,.32),inset 0 0 28px rgba(255,255,255,.025)}
+  .brand h1{text-shadow:0 0 40px rgba(236,232,220,.28)}
+  h2{color:rgba(236,232,220,.7)}
+  h2::before{content:"✦";color:#c9a86c;font-size:10px;letter-spacing:0;margin-right:10px}
+  h2::after{background:linear-gradient(90deg,rgba(201,168,108,.34),transparent)}
+  p.p{color:rgba(236,232,220,.66)}
+  p.p em{color:#f2eee0;text-shadow:0 0 13px rgba(236,232,220,.2)}
+  .seal .stamp{border-color:rgba(201,168,108,.55);box-shadow:inset 0 0 24px rgba(201,168,108,.07),0 0 28px rgba(201,168,108,.12),0 0 24px rgba(0,0,0,.6)}
+  #back{background:rgba(10,10,14,.35);backdrop-filter:blur(8px)}
+  @media(max-width:700px){body{overflow:auto}main{padding-top:24vmin;padding-left:9vmin;padding-right:9vmin}.brand{padding:32px 14px}}
+</style>
+<link rel="stylesheet" href="欲何体验.css">
+<script src="欲何体验.js" defer></script>
+</head>
+<body>
+
+<a id="back" href="index.html">回门厅</a>
+
+<main>
+  <div class="sec brand">
+    <h1>欲何</h1>
+    <p>来路漫漫 · 所欲为何</p>
+  </div>
+
+  <section class="sec">
+    <h2>其 名</h2>
+    <p class="p">欲何——来路漫漫，所欲为何。</p>
+    <p class="p">这是一个问题，不是一个名字。问的不是「想要什么」，而是<em>「走了这么远，到底为什么出发」</em>。问题没有答案，所以一直在路上。</p>
+  </section>
+
+  <section class="sec">
+    <h2>其 事</h2>
+    <p class="p">白日里，把想法一件件做出来；夜深后，把做过的事一件件想明白。<em>浪漫不是想象，是把想象做出来</em>——这是这里唯一信奉的方法论。</p>
+    <p class="p">画框里的那片月夜，是用代码一笔一笔画的：星星有燃点，乌鸦有航路，月亮需要亲手聚光。就像日子，<em>不亲手点亮，就一直是暗的</em>。</p>
+  </section>
+
+  <section class="sec">
+    <h2>其 夜</h2>
+    <p class="p">这座展厅没有白昼。因为只有在夜里，光才显得有诚意。</p>
+    <p class="p">愿每一位到访者，离开时都带走一颗星——<em>不必很亮，是自己的就好</em>。</p>
+  </section>
+
+  <section class="sec">
+    <h2>其 作</h2>
+    <p class="p">从雨幕到月夜，画面由天空、山影、村落、月亮和飞鸟逐层绘成。光与雾随时间流动，指针的移动让远近景以不同速度轻轻错开。</p>
+    <p class="p">星图记录你连起的星线，诗笺收留你读过的句子。旅程终章会把它们重新铺在一张纪念画面上。</p>
+  </section>
+
+  <div class="sec seal">
+    <div class="stamp">欲何</div>
+    <p>夜 启</p>
+    <a class="yh-extra journey-next" href="终章.html">继续 · 旅程终章 ↗</a>
+  </div>
+</main>
+
+<script>
+"use strict";
+/* 入场渐显由 CSS 动画承担，此处无需脚本 */
+</script>
+</body>
+</html>

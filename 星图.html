@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<script>try{if(sessionStorage.getItem("yh-transition"))document.documentElement.dataset.yhArrival="1"}catch(e){}</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090a10">
+<title>欲何 · 星图</title>
+<style>
+  :root{--ink:#090a10;--paper:#ece8dc;--soft:rgba(236,232,220,.66);--faint:rgba(236,232,220,.36);--gold:#c9a86c;--line:rgba(236,232,220,.2);--serif:"Cormorant Garamond","Noto Serif SC","Songti SC",serif;--sans:"Instrument Sans","Microsoft YaHei",sans-serif}
+  *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{background:radial-gradient(circle at 50% 42%,#1b1a24 0%,#0d0e15 38%,#07080d 100%);color:var(--paper);font-family:var(--serif);user-select:none}
+  body:before{position:fixed;inset:0;z-index:0;pointer-events:none;content:"";opacity:.35;background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.012) 3px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.01) 0 1px,transparent 1px 7px);mix-blend-mode:screen}
+  #sky{position:fixed;inset:0;width:100%;height:100%;z-index:1;cursor:crosshair}
+  .frame{position:fixed;inset:clamp(12px,2.2vw,34px);z-index:2;pointer-events:none}
+  .rail{position:absolute;z-index:3;background:linear-gradient(135deg,#3f3024,#9d7950 28%,#342820 54%,#ad8858 74%,#382a20);box-shadow:inset 0 1px 2px rgba(255,255,255,.22),inset 0 -3px 5px rgba(0,0,0,.7)}
+  .rail.top,.rail.bottom{left:0;right:0;height:15px}.rail.top{top:0}.rail.bottom{bottom:0}.rail.left,.rail.right{top:0;bottom:0;width:15px}.rail.left{left:0}.rail.right{right:0}
+  .frame:after{position:absolute;inset:15px;content:"";border:1px solid rgba(243,221,180,.4);box-shadow:0 0 0 6px rgba(0,0,0,.28),inset 0 0 26px rgba(0,0,0,.7)}
+  .grain{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.26;background-image:radial-gradient(rgba(255,255,255,.14) .6px,transparent .8px);background-size:5px 5px;mix-blend-mode:screen}
+  .hud{position:fixed;z-index:5;top:clamp(34px,5vw,74px);left:clamp(34px,6vw,100px);pointer-events:none;animation:rise 1.2s .25s both}
+  .kicker{display:flex;align-items:center;gap:11px;color:var(--gold);font:10px var(--sans);letter-spacing:.3em}.kicker i{width:28px;height:1px;background:var(--gold)}
+  h1{margin-top:13px;font-size:clamp(30px,4.2vw,58px);font-weight:400;letter-spacing:.26em;text-shadow:0 0 30px rgba(236,232,220,.2)}
+  .subtitle{margin-top:10px;color:var(--soft);font:11px/2 var(--sans);letter-spacing:.24em}
+  .meta{position:fixed;z-index:5;top:clamp(36px,5vw,76px);right:clamp(34px,6vw,100px);display:flex;gap:24px;align-items:flex-start;text-align:right;animation:rise 1.2s .45s both}
+  .metric{color:var(--faint);font:10px/1.9 var(--sans);letter-spacing:.18em}.metric b{display:block;color:var(--paper);font:22px var(--serif);font-weight:400;letter-spacing:.08em}
+  .moon{position:relative;width:72px;height:72px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;opacity:.8}.moon:after{position:absolute;inset:-7px;border:1px solid rgba(201,168,108,.25);border-radius:50%;content:"";animation:orbit 12s linear infinite}.moon svg{width:31px;height:31px;filter:drop-shadow(0 0 10px rgba(244,238,214,.7))}
+  .verse{position:fixed;z-index:5;left:50%;bottom:clamp(95px,13vh,145px);width:min(620px,80vw);transform:translateX(-50%);text-align:center;font-size:clamp(17px,2vw,27px);letter-spacing:.2em;line-height:2.1;text-shadow:0 3px 20px #000;opacity:0;transition:opacity 1s}.verse.on{opacity:1}
+  .tip{position:fixed;z-index:5;bottom:clamp(34px,5vw,74px);left:clamp(34px,6vw,100px);color:var(--faint);font:10px var(--sans);letter-spacing:.23em;animation:rise 1.2s .75s both}.tip b{color:var(--gold);font-weight:400}
+  .actions{position:fixed;z-index:5;right:clamp(34px,6vw,100px);bottom:clamp(30px,4.5vw,68px);display:flex;gap:10px;animation:rise 1.2s .75s both}.action,.back{border:1px solid var(--line);background:rgba(13,14,21,.38);color:var(--soft);font:10px var(--sans);letter-spacing:.2em;padding:9px 14px;text-decoration:none;cursor:pointer;transition:.4s}.action:hover,.back:hover{border-color:rgba(236,232,220,.7);color:var(--paper);background:rgba(236,232,220,.08)}
+  #flash{position:fixed;inset:0;z-index:10;background:#f1ecdc;opacity:0;pointer-events:none}#flash.on{animation:flash .9s forwards}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes flash{0%{opacity:0}35%{opacity:.65}100%{opacity:0}}
+  @media(max-width:700px){.frame{inset:9px}.rail.top,.rail.bottom{height:10px}.rail.left,.rail.right{width:10px}.frame:after{inset:10px}.hud{top:35px;left:34px}.meta{top:34px;right:34px}.meta .metric{display:none}.moon{width:54px;height:54px}.moon svg{width:24px;height:24px}.verse{bottom:120px;width:84vw}.tip{bottom:35px;left:34px}.actions{right:34px;bottom:29px}.action{display:none}.back{padding:8px 10px}.subtitle{font-size:9px}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="欲何体验.css">
+<script src="欲何体验.js" defer></script>
+</head>
+<body>
+<canvas id="sky" aria-label="互动星图"></canvas>
+<div class="frame" aria-hidden="true"><span class="rail top"></span><span class="rail right"></span><span class="rail bottom"></span><span class="rail left"></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="hud"><div class="kicker"><i></i>THE NIGHT GALLERY</div><h1>星图</h1><p class="subtitle">散落的星子，等一条属于你的航路</p></header>
+<aside class="meta"><div class="metric">星子<b id="cStars">0</b></div><div class="metric">连线<b id="cLines">0</b></div><div class="moon" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#eee9d5"/><circle cx="25" cy="15" r="13" fill="#11131c"/></svg></div></aside>
+<div id="verse" class="verse" aria-live="polite"></div>
+<div class="tip"><b>点两颗星</b> · 让它们相遇　双击 · 重排星野</div>
+<div class="actions"><button class="action" id="reset" type="button">重排这片星野</button><a class="action yh-star-next" href="诗集.html">继续 · 诗集 ↗</a><a class="back" href="index.html">回门厅 ↗</a></div>
+<div id="flash" aria-hidden="true"></div>
+
+<script>
+"use strict";
+const TAU=Math.PI*2, DPR=Math.min(devicePixelRatio||1,2), R=(a,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const cv=document.getElementById('sky'), ctx=cv.getContext('2d'), verse=document.getElementById('verse');
+let W=0,H=0,stars=[],links=[],selected=-1,meteors=[],nextMeteor=0,hover={x:-999,y:-999,time:0},lastTime=0;
+const verses=['星星那么远，\n却从不错过任何一个仰望的人。','连起来的不是星，\n是散落的自己。','夜空给每颗星留了位置，\n世界也一样。','人一旦开始连线，\n孤独就有了形状。'];
+let verseIndex=0,verseTimer;
+function fit(){
+  const oldWidth=W, oldHeight=H;
+  W=innerWidth; H=innerHeight;
+  cv.width=W*DPR; cv.height=H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(!oldWidth || !oldHeight){ seed(); return; }
+  stars.forEach(star=>{ star.x=star.x/oldWidth*W; star.y=star.y/oldHeight*H; });
+}
+function seed(){const count=Math.floor(W*H/15000)+42;stars=[];links=[];selected=-1;for(let i=0;i<count;i++)stars.push({x:R(W*.04,W*.96),y:R(H*.09,H*.9),r:R(.7,2.35),a:R(.35,.95),phase:R(TAU),speed:R(.5,1.35),dx:R(-.012,.012),dy:R(-.009,.009)});updateCount()}
+function updateCount(){document.getElementById('cStars').textContent=stars.length;document.getElementById('cLines').textContent=links.length}
+function showVerse(){verse.classList.remove('on');clearTimeout(verseTimer);setTimeout(()=>{verse.textContent=verses[verseIndex++%verses.length];verse.classList.add('on')},420);verseTimer=setTimeout(()=>verse.classList.remove('on'),6200)}
+function addLink(a,b){if(links.some(item=>(item.a===a&&item.b===b)||(item.a===b&&item.b===a)))return;links.push({a,b,start:performance.now(),seed:Math.random()});if([2,5,9,14].includes(links.length))showVerse();updateCount()}
+function pointer(event){const rect=cv.getBoundingClientRect();return{x:event.clientX-rect.left,y:event.clientY-rect.top}}
+cv.addEventListener('pointermove',event=>{const p=pointer(event);hover.x=p.x;hover.y=p.y;hover.time=performance.now()});
+cv.addEventListener('pointerdown',event=>{const p=pointer(event);let hit=-1,best=30;stars.forEach((s,i)=>{const d=Math.hypot(s.x-p.x,s.y-p.y);if(d<best){best=d;hit=i}});if(hit>=0){if(selected<0)selected=hit;else if(selected===hit)selected=-1;else{addLink(selected,hit);selected=hit}}else{stars.push({x:p.x,y:p.y,r:R(1.5,2.8),a:1,phase:R(TAU),speed:R(.6,1.1),dx:R(-.012,.012),dy:R(-.009,.009),born:performance.now()});const newStar=stars.length-1;if(selected>=0)addLink(selected,newStar);selected=newStar;updateCount()} });
+cv.addEventListener('dblclick',()=>{seed();showVerse()});document.getElementById('reset').addEventListener('click',()=>{seed();showVerse()});
+function drawNebula(time){const g=ctx.createRadialGradient(W*.5,H*.43,0,W*.5,H*.43,Math.max(W,H)*.72);g.addColorStop(0,'#202033');g.addColorStop(.35,'#111522');g.addColorStop(1,'#07080d');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let i=0;i<3;i++){const x=W*(.25+i*.27)+Math.sin(time*.00008+i)*W*.04,y=H*(.3+i*.12);const haze=ctx.createRadialGradient(x,y,0,x,y,W*.22);haze.addColorStop(0,['rgba(109,78,121,.12)','rgba(66,104,132,.08)','rgba(182,145,92,.06)'][i]);haze.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=haze;ctx.fillRect(0,0,W,H)}}
+function drawLinks(time){for(const link of links){const A=stars[link.a],B=stars[link.b];if(!A||!B)continue;const progress=clamp((time-link.start)/1000,0,1),p=progress*progress*(3-2*progress),alpha=.3*progress;ctx.save();ctx.shadowBlur=12;ctx.shadowColor='rgba(201,168,108,.45)';ctx.strokeStyle=`rgba(232,226,207,${alpha})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(A.x+(B.x-A.x)*p,A.y+(B.y-A.y)*p);ctx.stroke();const sparkle=clamp(1-Math.abs((time-link.start)-1000)/500,0,1);if(sparkle>0){ctx.strokeStyle=`rgba(245,221,164,${sparkle*.65})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(B.x,B.y,6+(1-sparkle)*22,0,TAU);ctx.stroke();for(let i=0;i<6;i++){const angle=i*TAU/6+link.seed, distance=8+(1-sparkle)*28;ctx.fillStyle=`rgba(255,235,190,${sparkle})`;ctx.beginPath();ctx.arc(B.x+Math.cos(angle)*distance,B.y+Math.sin(angle)*distance,1.2,0,TAU);ctx.fill()}}if(progress>=1){const t=((time-link.start)*.00022+link.seed)%1,x=A.x+(B.x-A.x)*t,y=A.y+(B.y-A.y)*t;ctx.fillStyle='rgba(249,226,157,.9)';ctx.beginPath();ctx.arc(x,y,1.8,0,TAU);ctx.fill()}ctx.restore()}}
+function drawStars(time){const hoverFade=clamp(1-(time-hover.time)/1300,0,1);stars.forEach((s,i)=>{s.x+=s.dx;s.y+=s.dy;if(s.x<0||s.x>W)s.dx*=-1;if(s.y<0||s.y>H)s.dy*=-1;let alpha=s.a*(.68+.32*Math.sin(time*.001*s.speed+s.phase));if(s.born)alpha*=clamp((time-s.born)/600,0,1);const distance=Math.hypot(s.x-hover.x,s.y-hover.y);const bright=distance<150?clamp(1-distance/150,0,1)*.72*hoverFade:0;const chosen=i===selected,r=s.r*(chosen?1.55:1);ctx.save();ctx.shadowBlur=chosen?22:4;ctx.shadowColor=chosen?'rgba(242,220,148,.9)':'rgba(236,232,218,.34)';ctx.fillStyle=`rgba(238,234,219,${clamp(alpha+bright,0,1)})`;ctx.beginPath();ctx.arc(s.x,s.y,r,0,TAU);ctx.fill();if(chosen){ctx.strokeStyle=`rgba(224,187,105,${.6+.3*Math.sin(time*.005)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.x,s.y,r*3.8,0,TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(s.x-r*6,s.y);ctx.lineTo(s.x+r*6,s.y);ctx.moveTo(s.x,s.y-r*6);ctx.lineTo(s.x,s.y+r*6);ctx.stroke()}ctx.restore()})}
+function drawMeteors(time){if(time>nextMeteor){nextMeteor=time+R(6500,11500);meteors.push({x:R(W*.55,W*1.1),y:R(-20,H*.25),vx:R(-.62,-.36),vy:R(.25,.45),start:time,duration:R(850,1350)})}meteors=meteors.filter(m=>time-m.start<m.duration);meteors.forEach(m=>{const p=(time-m.start)/m.duration,fade=Math.sin(p*Math.PI),x=m.x+m.vx*(time-m.start),y=m.y+m.vy*(time-m.start),grad=ctx.createLinearGradient(x,y,x-m.vx*150,y-m.vy*150);grad.addColorStop(0,`rgba(250,240,204,${fade*.95})`);grad.addColorStop(1,'rgba(250,240,204,0)');ctx.strokeStyle=grad;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-m.vx*150,y-m.vy*150);ctx.stroke()})}
+function loop(time){const dt=Math.min((time-lastTime)/1000,.05);lastTime=time;drawNebula(time);drawLinks(time);drawStars(time);drawMeteors(time);ctx.fillStyle='rgba(236,232,220,.045)';for(let i=0;i<25;i++){ctx.beginPath();ctx.arc(R(W),R(H),R(.3,1),0,TAU);ctx.fill()}requestAnimationFrame(loop)}
+fit();addEventListener('resize',fit);requestAnimationFrame(loop);
+</script>
+</body>
+</html>

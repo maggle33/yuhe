@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>try{if(sessionStorage.getItem("yh-transition"))document.documentElement.dataset.yhArrival="1"}catch(e){}</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>欲何 · 序 · 雨夜</title>
+<style>
+  :root{--silver:#e6e3da;--silver-dim:rgba(230,227,218,.55);--silver-faint:rgba(230,227,218,.28)}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{background:#060608;font-family:"Songti SC","Noto Serif SC","STSong","SimSun",serif;color:var(--silver);user-select:none}
+  #rain{position:fixed;inset:0;cursor:pointer}
+  #clickLayer{position:fixed;inset:0;z-index:5;cursor:pointer}
+  #veil{position:fixed;inset:0;background:#efeee9;opacity:0;pointer-events:none;z-index:40}
+  #title{
+    position:fixed;top:4.5vmin;left:5vmin;z-index:10;pointer-events:none;
+    opacity:0;animation:in 2.4s ease .5s forwards;
+  }
+  #title h1{font-size:clamp(20px,3vmin,30px);font-weight:400;letter-spacing:.5em;text-shadow:0 0 22px rgba(230,227,218,.12)}
+  #title p{margin-top:1.2vmin;font-size:clamp(10px,1.35vmin,12px);letter-spacing:.45em;color:var(--silver-faint)}
+  #rainText{
+    position:fixed;left:50%;top:36%;transform:translateX(-50%);width:88%;
+    text-align:center;z-index:10;pointer-events:none;
+    font-size:clamp(15px,2.3vmin,23px);letter-spacing:.28em;line-height:2.4;
+    text-shadow:0 2px 16px rgba(0,0,0,.9);
+    opacity:0;transition:opacity 1.6s ease;
+    white-space:pre-line;
+  }
+  #rainText.on{opacity:1}
+  #hint{
+    position:fixed;left:50%;bottom:10%;transform:translateX(-50%);z-index:10;pointer-events:none;
+    font-size:clamp(10px,1.4vmin,13px);letter-spacing:.5em;text-indent:.5em;color:var(--silver-faint);
+    animation:pulse 2.8s ease-in-out infinite;transition:opacity 1s;white-space:nowrap;
+  }
+  /* 雨势水位条 */
+  #gauge{
+    position:fixed;left:50%;bottom:calc(10% + 30px);transform:translateX(-50%);
+    width:min(360px,48vw);height:10px;background:rgba(230,227,218,.14);
+    z-index:10;pointer-events:auto;cursor:ew-resize;touch-action:none;opacity:0;transition:opacity 1.2s;
+    border:1px solid rgba(201,168,108,.32);border-radius:999px;padding:2px;box-shadow:0 0 18px rgba(201,168,108,.12);
+  }
+  #gauge.on{opacity:1}
+  #gaugeFill{position:relative;height:100%;width:0;background:rgba(230,227,218,.72);transition:width .12s linear;border-radius:999px}
+  #gaugeFill::after{content:"";position:absolute;right:-5px;top:50%;width:9px;height:9px;transform:translateY(-50%);border:1px solid #f0d89e;border-radius:50%;background:#f0d89e;box-shadow:0 0 13px rgba(240,216,158,.85)}
+  @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .nav{
+    position:fixed;bottom:3.4vmin;z-index:12;text-decoration:none;
+    border:1px solid rgba(230,227,218,.25);color:var(--silver-dim);
+    font-size:clamp(10px,1.3vmin,12px);letter-spacing:.35em;text-indent:.35em;
+    padding:7px 16px 7px 19px;border-radius:2px;transition:border-color .4s,color .4s;
+    opacity:0;animation:in 2s ease 2s forwards;
+  }
+  .nav:hover{border-color:rgba(230,227,218,.6);color:var(--silver)}
+  #back{left:4vmin}
+  #skip{right:4vmin}
+  /* 与主展厅统一的纸上星空装裱层 */
+  body::before{content:"";position:fixed;inset:clamp(10px,2vw,30px);z-index:4;pointer-events:none;border:12px solid transparent;border-image:linear-gradient(135deg,#3f3024,#a47d4d 28%,#352820 52%,#b18a58 76%,#382a20) 1;box-shadow:inset 0 0 0 1px rgba(243,221,180,.35),inset 0 0 32px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.9)}
+  body::after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.32;background-image:radial-gradient(rgba(255,255,255,.12) .6px,transparent .8px);background-size:5px 5px;mix-blend-mode:screen}
+  #title::before{content:"THE NIGHT GALLERY  ·  PRELUDE";display:block;margin-bottom:10px;color:#c9a86c;font:10px "Instrument Sans","Microsoft YaHei",sans-serif;letter-spacing:.28em}
+  #gauge{height:10px;background:rgba(201,168,108,.2);box-shadow:0 0 12px rgba(201,168,108,.18)}
+  #gaugeFill{background:linear-gradient(90deg,#6b7890,#f0d89e);box-shadow:0 0 12px rgba(240,216,158,.7)}
+  .nav{background:rgba(10,10,14,.35);backdrop-filter:blur(8px)}
+  @media(max-width:600px){body::before{border-width:8px}#title{top:8vmin;left:9vmin}.nav{bottom:7vmin}}
+</style>
+<link rel="stylesheet" href="欲何体验.css">
+<script src="欲何体验.js" defer></script>
+</head>
+<body>
+
+<canvas id="rain"></canvas>
+<div id="clickLayer"></div>
+<div id="veil"></div>
+
+<div id="title">
+  <h1>序 · 雨夜</h1>
+  <p>雨停之后，自有星空</p>
+</div>
+<div id="rainText"></div>
+<div id="gauge"><div id="gaugeFill"></div></div>
+<div id="hint"></div>
+<a class="nav" id="back" href="index.html">回门厅</a>
+<a class="nav" id="skip" href="欲何-月夜.html?from=rain">直接看星空</a>
+
+<script>
+"use strict";
+const R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const DPR=Math.min(devicePixelRatio||1,2);
+const cv=document.getElementById('rain'), x=cv.getContext('2d');
+let W,H;
+function size(){
+  W=innerWidth || document.documentElement.clientWidth || cv.clientWidth || 900;
+  H=innerHeight || document.documentElement.clientHeight || cv.clientHeight || 600;
+  if(W<2||H<2){ W=900; H=600; }
+  cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0);
+}
+size();addEventListener('resize',size);
+
+/* ---------- 场景元素 ---------- */
+const stars=[];for(let i=0;i<190;i++)stars.push({x:R(),y:R()*.72,r:R(.5,1.6),a:R(.25,.85),ph:R(7)});
+const clouds=[];for(let i=0;i<8;i++)clouds.push({x:R(),y:R(.02,.32),rx:R(.16,.34),ry:R(.05,.11),v:R(.004,.012),seed:R(10)});
+const farDrops=[], nearDrops=[], ripples=[];
+
+/* ---------- 雨势：连续累积 ----------
+   target 每次点击 +0.205（共 5 击到 1.0）
+   cur 以恒定速率追赶 target，肉眼可见"雨在变大"
+   cur 到 1 后雨丝铺满整页 → 白幕 → 月夜长卷           */
+let target=0.18, cur=0.18, stage=0, rainDragging=false;
+let saturating=false, leaving=false, veilT=0, navigated=false;
+let finalStartedAt=0, finalProgress=0;
+
+const COPY=[
+  {text:'夜雨淅淅，正好躲一躲。',            hint:'点一下 · 让雨浓一点'},
+  {text:'雨密了些，像心事开始变多。',        hint:'再点 · 更浓一些'},
+  {text:'再浓一点，听雨的人才听得见自己。',  hint:'继续点 · 别停'},
+  {text:'雨声把所有杂念都盖住了。',          hint:'快满了 · 再点一下'},
+  {text:'就快看不见别的东西了。',            hint:'最后一下 · 铺满整页'},
+  {text:'雨丝铺满了整片天。\n再没有别的可以看了。', hint:''}
+];
+
+const rainText=document.getElementById('rainText'), hint=document.getElementById('hint');
+const gauge=document.getElementById('gauge'), gaugeFill=document.getElementById('gaugeFill');
+
+let copyTimer=null;
+function showCopy(i){
+  const c=COPY[clamp(i,0,COPY.length-1)];
+  rainText.classList.remove('on');
+  clearTimeout(copyTimer);
+  copyTimer=setTimeout(()=>{
+    rainText.textContent=c.text;
+    if(c.text) rainText.classList.add('on');
+  }, 650);
+  hint.textContent=c.hint;
+  hint.style.opacity = c.hint ? '' : '0';
+}
+setTimeout(()=>{ showCopy(0); gauge.classList.add('on'); }, 1200);
+
+let lastTap=0;
+let rainLast=performance.now();
+/* 雨势推进单独走时间戳，不依赖帧率：后台/节流时也能按真实时间补上 */
+function stepRain(dt){
+  if(cur<target) cur=Math.min(target, cur+dt*(0.18+cur*0.20));
+  else if(cur>target) cur=Math.max(target, cur-dt*0.30);
+}
+function tickRain(){
+  const now=performance.now();
+  const dt=Math.min((now-rainLast)/1000, 0.4);
+  rainLast=now;
+  stepRain(dt);
+}
+
+function advance(){
+  const now=performance.now();
+  if(now-lastTap<280 || leaving || saturating) return;  /* pointerdown 与 click 去重 */
+  lastTap=now;
+  tickRain();  /* 先把点击前流逝的时间补上 */
+  if(target>=1) return;
+
+  target=Math.min(1, target+0.205);
+  if(target>=0.995) target=1;   /* 消除浮点累积误差，确保能到满 */
+  stage++;
+  showCopy(stage);
+
+  if(target>=1){
+    /* 目标已满：等雨势真正涨满，再进入收尾 */
+    setTimeout(()=>{ if(target>=1 && !leaving && !saturating) beginFinal(); }, 2200);
+  }
+}
+document.getElementById('clickLayer').addEventListener('pointerdown',advance);
+document.getElementById('clickLayer').addEventListener('click',advance);
+
+/* 进度条可直接拖动，雨势连续追赶目标值 */
+function setRainFromPointer(event){
+  const r=gauge.getBoundingClientRect();
+  target=clamp((event.clientX-r.left)/r.width,0,1);
+  if(target>=.995) target=1;
+  if(target<1){
+    saturating=false; leaving=false; finalStartedAt=0; finalProgress=0;
+    document.getElementById('veil').style.opacity='0';
+    rainText.style.opacity='';
+  }
+  stage=Math.max(stage,Math.ceil(target*5));
+  showCopy(Math.min(5,stage));
+}
+gauge.addEventListener('pointerdown',event=>{event.stopPropagation();rainDragging=true;gauge.setPointerCapture?.(event.pointerId);setRainFromPointer(event)});
+gauge.addEventListener('pointermove',event=>{event.stopPropagation();if(rainDragging)setRainFromPointer(event)});
+gauge.addEventListener('pointerup',event=>{event.stopPropagation();rainDragging=false;gauge.releasePointerCapture?.(event.pointerId)});
+gauge.addEventListener('pointercancel',()=>{rainDragging=false});
+
+function beginFinal(){
+  if(saturating||leaving||target<1) return;
+  saturating=true;
+  finalStartedAt=performance.now();
+  finalProgress=0;
+  hint.style.opacity='0';
+  clearTimeout(copyTimer);
+  rainText.textContent='雨丝铺满了整片天。\n再没有别的可以看了。';
+  rainText.classList.add('on');
+}
+
+/* ---------- 渲染 ---------- */
+let last=0, flash=0;
+function loop(t){
+  const dt=Math.min((t-last)/1000,.05); last=t;
+  if(!isFinite(dt)||W<2||H<2){ requestAnimationFrame(loop); return; }
+
+  /* 雨势追赶：按真实时间推进，点击后可见雨逐渐变密 */
+  tickRain();
+  /* 兜底：点满且雨势已涨到位，则进入收尾（防止任何计时意外） */
+  if(!saturating && !leaving && target>=1 && cur>=0.985) beginFinal();
+
+  const cloud=0.72+cur*0.28;
+
+  /* 底 */
+  const g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0d0d13');g.addColorStop(1,'#050506');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+
+  /* 星（云缝里仅露一点，雨越大越看不见） */
+  const starVis=clamp(1-cloud,0,1);
+  if(starVis>.03){
+    for(const s of stars){
+      const a=s.a*starVis*(.7+.3*Math.sin(t*.001+s.ph));
+      x.fillStyle=`rgba(236,234,227,${a})`;
+      x.beginPath();x.arc(s.x*W,s.y*H,s.r,0,7);x.fill();
+    }
+  }
+
+  /* 云 */
+  for(const c of clouds){
+    const cx=((c.x + t*.00002*c.v)%1.3-0.15)*W, cy=c.y*H;
+    const crx=c.rx*W, cry=c.ry*H;
+    if(crx<1||cry<1) continue;
+    const cg=x.createRadialGradient(cx,cy,0,cx,cy,crx);
+    cg.addColorStop(0,`rgba(9,9,13,${.9*cloud})`);
+    cg.addColorStop(1,'rgba(9,9,13,0)');
+    x.save();x.translate(cx,cy);x.scale(1,cry/crx);x.translate(-cx,-cy);
+    x.fillStyle=cg;x.beginPath();x.arc(cx,cy,crx,0,7);x.fill();
+    x.restore();
+  }
+
+  /* 大雨时的远雷 */
+  if(cur>.62 && Math.random()<.004*cur) flash=.16;
+  if(flash>0){ x.fillStyle=`rgba(238,236,228,${flash})`; x.fillRect(0,0,W,H); flash-=.012; }
+
+  /* 雨：远层（细密） */
+  const farTarget=Math.floor(cur*W*0.80);
+  while(farDrops.length<farTarget)
+    farDrops.push({x:R(W),y:R(-H,H),len0:R(7,17),sp0:R(620,980),a:R(.10,.24)});
+  if(farDrops.length>farTarget) farDrops.splice(0, farDrops.length-farTarget);
+
+  /* 雨：近层（粗长，负责"铺满"观感） */
+  const nearTarget=Math.floor((.12+cur*1.18)*W);
+  while(nearDrops.length<nearTarget)
+    nearDrops.push({x:R(W),y:R(-H,H),len0:R(24,52),sp0:R(1200,1850),a:R(.09,.20),w:R(1.1,2.2)});
+  if(nearDrops.length>nearTarget) nearDrops.splice(0, nearDrops.length-nearTarget);
+
+  const wind=-0.10-cur*0.17;
+  const spScale=0.80+cur*0.60;
+  const lenScale=0.85+cur*0.65;
+  const aScale=0.45+cur*0.95;
+
+  x.lineCap='round';
+  for(const d of farDrops){
+    const sp=d.sp0*spScale;
+    d.y+=sp*dt; d.x+=sp*wind*dt;
+    if(d.y>H){ d.y=R(-H*.6,-20); d.x=R(W*1.15); }
+    const len=d.len0*lenScale;
+    x.strokeStyle=`rgba(224,227,231,${clamp(d.a*aScale,0,1)})`;
+    x.lineWidth=1;
+    x.beginPath();x.moveTo(d.x,d.y);x.lineTo(d.x+len*wind,d.y+len);x.stroke();
+  }
+  for(const d of nearDrops){
+    const sp=d.sp0*spScale;
+    d.y+=sp*dt; d.x+=sp*wind*dt;
+    if(d.y>H){
+      d.y=R(-H*1.2,-30); d.x=R(W*1.25);
+      if(Math.random()<.5) ripples.push({x:d.x,y:H*R(.93,.995),r:1,a:.30,w:d.w});
+    }
+    const len=d.len0*lenScale;
+    x.strokeStyle=`rgba(222,225,230,${clamp(d.a*aScale*1.35,0,1)})`;
+    x.lineWidth=d.w;
+    x.beginPath();x.moveTo(d.x,d.y);x.lineTo(d.x+len*wind,d.y+len);x.stroke();
+  }
+
+  /* 落地涟漪 */
+  for(let i=ripples.length-1;i>=0;i--){
+    const r=ripples[i]; r.r+=30*dt; r.a-=.32*dt;
+    if(r.a<=0){ripples.splice(i,1);continue;}
+    x.strokeStyle=`rgba(224,227,231,${r.a})`;x.lineWidth=1;
+    x.beginPath();x.ellipse(r.x,r.y,r.r,r.r*.30,0,0,7);x.stroke();
+  }
+
+  /* 雨幕雾：接近铺满时整页泛起淡白 */
+  if(cur>.68){
+    const fog=(cur-.68)/.32;
+    x.fillStyle=`rgba(228,230,234,${.085*fog})`;
+    x.fillRect(0,0,W,H);
+  }
+
+  /* 水位条 */
+  gaugeFill.style.width=(clamp(cur,0,1)*100).toFixed(1)+'%';
+
+  /* 雨幕、文字和白场共用一条时间轴，避免多个定时器造成跳变 */
+  if(saturating){
+    finalProgress=clamp((t-finalStartedAt)/5200,0,1);
+    const smooth=p=>p*p*(3-2*p);
+    const rainFade=smooth(clamp((finalProgress-.12)/.52,0,1));
+    const whiteFade=smooth(clamp((finalProgress-.38)/.62,0,1));
+    rainText.style.opacity=String(1-rainFade);
+    gauge.style.opacity=String(1-rainFade);
+    veilT=whiteFade;
+    document.getElementById('veil').style.opacity=String(whiteFade*.98);
+    if(finalProgress>=1 && !navigated){
+      navigated=true; leaving=true;
+      if(window.yuheNavigate) window.yuheNavigate('欲何-月夜.html?from=rain'); else location.href='欲何-月夜.html?from=rain';
+    }
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
